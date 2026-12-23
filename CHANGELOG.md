@@ -1,5 +1,11 @@
 # @neuroline/integrations
 
+## 0.6.0
+
+### Minor Changes
+
+- 41c180a: Expose `optional: true` for explicitly optional action arguments in the server and browser catalogs. Agents can now omit `pdok.get_address`'s `addition` when the caller hasn't confirmed it.
+
 ## 0.5.0
 
 ### Minor Changes

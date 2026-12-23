@@ -12,12 +12,21 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import type * as Integrations from "@neuroline/integrations";
-import type * as Browser from "@neuroline/integrations/browser";
-import { expect, test } from "vitest";
+import * as Integrations from "@neuroline/integrations";
+import * as Browser from "@neuroline/integrations/browser";
+import { expect, expectTypeOf, test } from "vitest";
 
 const exec = promisify(execFile);
 const root = fileURLToPath(new URL("../", import.meta.url));
+
+test("the browser catalog follows the registered providers", () => {
+  expectTypeOf<Integrations.IntegrationActionId>().not.toEqualTypeOf<string>();
+  expectTypeOf<Integrations.IntegrationProviderId>().not.toEqualTypeOf<string>();
+  expect(Browser.integrationCatalog).toEqual(Integrations.integrationCatalog);
+  expect(
+    Browser.integrationProviderCatalog.map(({ icon, ...provider }) => provider),
+  ).toEqual(Integrations.integrationProviderCatalog);
+});
 
 test("build discovers new integrations without writing source files and rejects type errors", async () => {
   const fixture = await mkdtemp(join(tmpdir(), "integrations-build-"));

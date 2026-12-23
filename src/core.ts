@@ -117,6 +117,10 @@ export type IntegrationAuth<
   Credentials extends CredentialSchema = CredentialSchema,
 > =
   | {
+      type: "none";
+      schema: z.ZodObject<Record<string, never>>;
+    }
+  | {
       type: "api_key";
       schema: Credentials;
     }

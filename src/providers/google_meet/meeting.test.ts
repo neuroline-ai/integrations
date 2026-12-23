@@ -1,5 +1,9 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { execute, getIntegrationAuth } from "@neuroline/integrations";
+import {
+  execute,
+  getIntegrationAuth,
+  getIntegrationDependencies,
+} from "@neuroline/integrations";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -11,6 +15,7 @@ test("creates a standalone Meet space with its own OAuth scope", async () => {
     }),
   );
   vi.stubGlobal("fetch", request);
+  expect(getIntegrationDependencies("google_meet", {})).toEqual([]);
   const auth = getIntegrationAuth("google_meet");
   expect(auth.type === "oauth2" && auth.scopes).toEqual([
     "https://www.googleapis.com/auth/meetings.space.created",

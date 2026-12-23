@@ -56,4 +56,7 @@ the build discovers and registers `example.get_item` automatically.
 Prefix helper files with `_` so they are not treated as actions. Add tests beside
 each action.
 
+Public APIs use `auth: { type: "none", schema: z.strictObject({}) }`. Omit
+`verifyCredentials` and pass `credentials: {}` during setup and execution.
+
 Code: [Apache-2.0](LICENSE). Provider logos are excluded.

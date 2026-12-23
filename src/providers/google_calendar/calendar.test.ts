@@ -2,9 +2,14 @@ import { afterEach, expect, test, vi } from "vitest";
 import {
   configureIntegration,
   execute,
+  getIntegrationDependencies,
+  getIntegrationSetup,
+  integrationCatalog,
+  isIntegrationConfigured,
   previewIntegration,
   type SendSms,
 } from "@neuroline/integrations";
+import { setupDefaults } from "@neuroline/integrations/browser";
 import provider from "./_provider.ts";
 
 const calendarId = "business@example.com";
@@ -19,7 +24,50 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+test("only online locations require a meeting provider", () => {
+  const calendar = { id: "calendar", title: "Calendar", timeZone: "UTC" };
+  for (const provider of ["google_meet", "zoom"]) {
+    expect(
+      getIntegrationDependencies("google_calendar", {
+        calendar,
+        location: { type: "online", provider },
+      }),
+    ).toEqual([provider]);
+  }
+  for (const config of [
+    { calendar },
+    { calendar, location: { type: "none" } },
+    { calendar, location: { type: "in_person", address: "Office" } },
+    { calendar, location: { type: "online", provider: "unknown" } },
+    {},
+  ]) {
+    expect(getIntegrationDependencies("google_calendar", config)).toEqual([]);
+  }
+});
+
+test("legacy calendar settings keep their resource and gain schema defaults", () => {
+  const fields = getIntegrationSetup("google_calendar").config;
+  expect(isIntegrationConfigured("google_calendar", {})).toBe(false);
+  const calendar = { id: "one", title: "Work", timeZone: "UTC" };
+  expect(setupDefaults(fields, { calendar })).toEqual({
+    calendar,
+    location: { type: "none" },
+  });
+  for (const location of [
+    { type: "none" },
+    { type: "in_person", address: "Office" },
+    { type: "online", provider: "zoom" },
+  ]) {
+    const config = { calendar, location };
+    expect(setupDefaults(fields, config)).toEqual(config);
+    expect(isIntegrationConfigured("google_calendar", config)).toBe(true);
+  }
+});
+
 test("setup follows calendar pages, restricts writes to one verified calendar", async () => {
+  expect(integrationCatalog.map(({ actionId }) => actionId)).toContain(
+    "google_calendar.create_booking",
+  );
   const fetchMock = vi
     .fn()
     .mockResolvedValueOnce(

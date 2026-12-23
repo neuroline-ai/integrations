@@ -262,6 +262,23 @@ test("resource fields follow the config schema and resolve optional and default 
   ).toThrow("Unknown integration resource config field: missing");
 });
 
+test("action metadata distinguishes optional arguments from defaults", () => {
+  const action = defineAction(example, {
+    description: "Read a record.",
+    input: z.strictObject({
+      id: z.string().describe("Record ID"),
+      note: z.string().optional().describe("Note"),
+      language: z.string().default("en").describe("Language"),
+    }),
+    execute: () => Promise.resolve(null),
+  });
+  expect(action.args).toEqual([
+    { name: "id", type: "string", description: "Record ID" },
+    { name: "note", type: "string", description: "Note", optional: true },
+    { name: "language", type: "string", description: "Language" },
+  ]);
+});
+
 test("actions must use their registered provider", () => {
   const action = defineAction(example, {
     description: "Read a record.",

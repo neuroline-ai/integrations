@@ -33,6 +33,7 @@ export type IntegrationActionArgument = {
   name: string;
   type: "any" | "boolean" | "integer" | "number" | "string";
   description: string;
+  optional?: boolean;
 };
 
 function actionArguments(input: z.ZodObject): IntegrationActionArgument[] {
@@ -52,6 +53,7 @@ function actionArguments(input: z.ZodObject): IntegrationActionArgument[] {
         name,
         type: type as IntegrationActionArgument["type"],
         description: json.description,
+        ...(schema.type === "optional" && { optional: true }),
       };
     },
   );
